@@ -1,8 +1,11 @@
-import styles from './InformationLayout.module.scss'
+import styles from './Information.module.scss'
 
 import { valueCheck } from '../../utils'
+import { store } from '../../store'
 
-export const InformationLayout = ({ currentPlayer, isDraw, isGameOver }) => {
+export const Information = () => {
+
+	const { currentPlayer, isDraw, isGameOver } = store.getState();
 
 	const infoBlock = (text) => {
 		return (

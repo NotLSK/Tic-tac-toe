@@ -1,39 +1,24 @@
-import { FieldLayout } from "./FieldLayout/FieldLayout"
-import { checkWinner } from "../../utils"
+import styles from './Field.module.scss'
 
+import { valueCheck } from '../../utils';
+import { store } from '../../store';
 
-export const Field = ({ field, currentPlayer, setField, setCurrentPlayer, isGameOver, setIsDraw, setIsGameOver }) => {
+export const Field = ({ onClick }) => {
 
-	const handleClick = (id, value) => {
-		if (isGameOver) return null;
-
-		const actualField = field.map(item => {
-			return item.id === id && item.value === '' ? { ...item, value } : item
-		})
-
-		setField(actualField);
-
-		const result = checkWinner(actualField);
-		switch (result) {
-			case 'X':
-			case 'O':
-				setIsGameOver(true);
-				break;
-			case 'draw':
-				setIsGameOver(true)
-				setIsDraw(true);
-				break;
-			default:
-				setCurrentPlayer((prev) => prev === 'X' ? 'O' : 'X');
-		}
-	}
+	const { field, currentPlayer, isGameOver } = store.getState()
 
 	return (
-		<FieldLayout
-			field={field}
-			currentPlayer={currentPlayer}
-			onClick={handleClick}
-			isGameOver={isGameOver}
-		/>
+		<div className={styles.board}>
+			{field.map((item) => {
+				return <div
+					key={item.id}
+					className={`${styles.cell} ${valueCheck(item.value, styles)}`}
+					onClick={item.value === '' && !isGameOver ? () => onClick(item.id, currentPlayer) : null}
+				>
+					{item.value}
+				</div>
+			})
+			}
+		</div>
 	)
 }
