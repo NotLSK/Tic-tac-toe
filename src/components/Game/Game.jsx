@@ -1,24 +1,19 @@
 import { GameLayout } from "./GameLayout/GameLayout";
 
 import { checkWinner } from "../../utils"
-import { store } from '../../store';
-import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { selectCurrentPlayer, selectField, selectIsGameOver } from '../../selectors'
+import { RESET_GAME, setCurrentPlayer, setField, setDraw, setGameOver } from '../../actions';
 
 export const Game = () => {
 
-	const { field, isGameOver, currentPlayer } = store.getState();
-	const [_, setReferesh] = useState(0);
-
-	useEffect(() => {
-		const unsubscribe = store.subscribe(() => {
-			setReferesh(prev => prev + 1);
-		})
-
-		return unsubscribe
-	}, [])
+	const currentPlayer = useSelector(selectCurrentPlayer);
+	const field = useSelector(selectField);
+	const isGameOver = useSelector(selectIsGameOver);
+	const dispatch = useDispatch();
 
 	const handleReset = () => {
-		store.dispatch({ type: 'RESET_GAME' });
+		dispatch(RESET_GAME);
 	}
 
 	const handleClick = (id, value) => {
@@ -28,20 +23,20 @@ export const Game = () => {
 			return item.id === id && item.value === '' ? { ...item, value } : item
 		})
 
-		store.dispatch({ type: 'SET_FIELD', payload: actualField });
+		dispatch(setField(actualField));
 
 		const result = checkWinner(actualField);
 		switch (result) {
 			case 'X':
 			case 'O':
-				store.dispatch({ type: 'SET_GAME_OVER', payload: true });
+				dispatch(setGameOver(true));
 				break;
 			case 'draw':
-				store.dispatch({ type: 'SET_GAME_OVER', payload: true });
-				store.dispatch({ type: 'SET_DRAW', payload: true });
+				dispatch(setGameOver(true));
+				dispatch(setDraw(true));
 				break;
 			default:
-				store.dispatch({ type: 'SET_CURRENT_PLAYER', payload: currentPlayer === 'X' ? 'O' : 'X' });
+				dispatch(setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X'));
 		}
 	}
 

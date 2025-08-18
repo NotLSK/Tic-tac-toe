@@ -1,11 +1,14 @@
 import styles from './Field.module.scss'
 
 import { valueCheck } from '../../utils';
-import { store } from '../../store';
+import { selectCurrentPlayer, selectField, selectIsGameOver } from '../../selectors'
+import { useSelector } from 'react-redux';
 
 export const Field = ({ onClick }) => {
 
-	const { field, currentPlayer, isGameOver } = store.getState()
+	const currentPlayer = useSelector(selectCurrentPlayer);
+	const field = useSelector(selectField);
+	const isGameOver = useSelector(selectIsGameOver);
 
 	return (
 		<div className={styles.board}>
