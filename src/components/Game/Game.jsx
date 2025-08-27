@@ -1,49 +1,59 @@
+import { connect } from "react-redux";
+import { Component } from "react";
+
 import { GameLayout } from "./GameLayout/GameLayout";
 
 import { checkWinner } from "../../utils"
-import { useDispatch, useSelector } from "react-redux";
-import { selectCurrentPlayer, selectField, selectIsGameOver } from '../../selectors'
-import { RESET_GAME, setCurrentPlayer, setField, setDraw, setGameOver } from '../../actions';
+import { RESET_GAME, setCurrentPlayer, setField, setIsDraw, setIsGameOver } from '../../actions';
 
-export const Game = () => {
+export class GameContainer extends Component {
 
-	const currentPlayer = useSelector(selectCurrentPlayer);
-	const field = useSelector(selectField);
-	const isGameOver = useSelector(selectIsGameOver);
-	const dispatch = useDispatch();
-
-	const handleReset = () => {
-		dispatch(RESET_GAME);
+	constructor(props) {
+		super(props);
 	}
 
-	const handleClick = (id, value) => {
-		if (isGameOver) return null;
+	handleReset = () => {
+		this.props.dispatch(RESET_GAME);
+	}
 
-		const actualField = field.map(item => {
+	handleClick = (id, value) => {
+		if (this.props.isGameOver) return null;
+
+		const actualField = this.props.field.map(item => {
 			return item.id === id && item.value === '' ? { ...item, value } : item
 		})
 
-		dispatch(setField(actualField));
+		this.props.dispatch(setField(actualField));
 
 		const result = checkWinner(actualField);
 		switch (result) {
 			case 'X':
 			case 'O':
-				dispatch(setGameOver(true));
+				this.props.dispatch(setIsGameOver(true));
 				break;
 			case 'draw':
-				dispatch(setGameOver(true));
-				dispatch(setDraw(true));
+				this.props.dispatch(setIsGameOver(true));
+				this.props.dispatch(setIsDraw(true));
 				break;
 			default:
-				dispatch(setCurrentPlayer(currentPlayer === 'X' ? 'O' : 'X'));
+				this.props.dispatch(setCurrentPlayer(this.props.currentPlayer === 'X' ? 'O' : 'X'));
 		}
 	}
 
-	return (
-		<GameLayout
-			onClick={handleClick}
-			onRestart={handleReset}
-		/>
-	)
+	render() {
+		return (
+			<GameLayout
+				onClick={this.handleClick}
+				onRestart={this.handleReset}
+			/>
+		)
+	}
 }
+
+const mapStateToProps = (state) => ({
+	currentPlayer: state.currentPlayer,
+	field: state.field,
+	isGameOver: state.isGameOver,
+})
+
+export const Game = connect(mapStateToProps)(GameContainer);

@@ -1,28 +1,38 @@
-import styles from './Information.module.scss'
+// import styles from './Information.module.scss'
 
 import { valueCheck } from '../../utils'
-import { selectCurrentPlayer, selectIsDraw, selectIsGameOver } from '../../selectors'
-import { useSelector } from 'react-redux'
+import { connect } from 'react-redux'
+import { Component } from 'react'
 
-export const Information = () => {
+export class InformationContainer extends Component {
 
-	const currentPlayer = useSelector(selectCurrentPlayer);
-	const isDraw = useSelector(selectIsDraw);
-	const isGameOver = useSelector(selectIsGameOver);
+	constructor(props) {
+		super(props)
+	}
 
-	const infoBlock = (text) => {
+	infoBlock = (text) => {
 		return (
-			<div className={styles.result}>
-				{text} <span className={`${valueCheck(currentPlayer, styles)}`}>{currentPlayer}</span>
+			<div className="text-[2rem]">
+				{text} <span className={`text-[2.5rem] font-medium ${valueCheck(this.props.currentPlayer)}`}>{this.props.currentPlayer}</span>
 			</div >
 		)
 	}
 
-	return (
-		<>
-			{isGameOver && isDraw ? <div className={styles.result}>Ничья</div> : null}
-			{isGameOver && !isDraw ? infoBlock('Победа') : null}
-			{!isGameOver ? infoBlock('Ход игрока ') : null}
-		</>
-	)
+	render() {
+		return (
+			<>
+				{this.props.isGameOver && this.props.isDraw ? <div className="text-[2rem]">Ничья</div> : null}
+				{this.props.isGameOver && !this.props.isDraw ? this.infoBlock('Победа') : null}
+				{!this.props.isGameOver ? this.infoBlock('Ход игрока ') : null}
+			</>
+		)
+	}
 }
+
+const mapStateToProps = (state) => ({
+	currentPlayer: state.currentPlayer,
+	isDraw: state.isDraw,
+	isGameOver: state.isGameOver,
+})
+
+export const Information = connect(mapStateToProps)(InformationContainer);

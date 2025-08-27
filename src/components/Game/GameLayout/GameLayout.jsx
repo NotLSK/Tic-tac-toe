@@ -1,31 +1,33 @@
-import PropTypes from 'prop-types';
-
 import { Field } from '../../Field/Field';
 import { Information } from '../../Information/Information';
-import { useSelector } from 'react-redux';
-import { selectIsGameOver } from '../../../selectors'
+import { connect } from 'react-redux';
 
-import styles from './GameLayout.module.scss';
+import { Component } from 'react';
 
+export class GameLayoutContainer extends Component {
 
-export const GameLayout = ({ onClick, onRestart }) => {
+	constructor(props) {
+		super(props);
+	}
 
-	const isGameOver = useSelector(selectIsGameOver)
+	render() {
+		return (
+			<div className="flex flex-col justify-center items-center">
+				<h1 className="text-4xl py-3">Крестики-нолики</h1>
+				<Information
+				/>
+				<Field
+					onClick={this.props.onClick}
+				/>
+				{this.props.isGameOver ? <button className={"text-2xl px-10 py-5 border border-[#08ffbd] text-[#08ffbd] bg-transparent rounded-full cursor-pointer transition-all duration-350 hover:text-black hover:bg-[#08ffbd]"} onClick={this.props.onRestart}> Начать заново</button> : null}
+			</div>
+		)
+	}
 
-	return (
-		<div className={styles.container}>
-			<h1>Крестики-нолики</h1>
-			<Information
-			/>
-			<Field
-				onClick={onClick}
-			/>
-			{isGameOver ? <button className={`${styles.button} ${styles.restart}`} onClick={onRestart}> Начать заново</button> : null}
-		</div>
-	)
 }
 
-GameLayout.propTypes = {
-	onClick: PropTypes.func,
-	onRestart: PropTypes.func,
-}
+const mapStateToProps = (state) => ({
+	isGameOver: state.isGameOver,
+})
+
+export const GameLayout = connect(mapStateToProps)(GameLayoutContainer); 

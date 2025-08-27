@@ -1,11 +1,11 @@
-import './App.module.scss'
+import { Component } from 'react'
 import { Game } from './components/Game/Game'
 
-const App = () => {
+export class App extends Component {
 
-	return (
-		<Game />
-	)
+	render() {
+		return (
+			<Game />
+		)
+	}
 }
-
-export default App

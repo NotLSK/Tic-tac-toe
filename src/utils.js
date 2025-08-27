@@ -1,7 +1,7 @@
 import { WIN_PATTERNS } from './constants'
 
-export const valueCheck = (value, styles) => {
-	return value !== '' ? (value === 'X' ? styles.X : styles.O) : null
+export const valueCheck = (value) => {
+	return value !== '' ? (value === 'X' ? "text-[#0ab700]" : "text-[#ff1b1b]") : null
 }
 
 export const checkWinner = (actualField) => {
